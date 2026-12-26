@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export type Resource<T> =
   | { status: 'loading' }
@@ -8,10 +8,14 @@ export type Resource<T> =
 export function useResource<T>(load: () => Promise<T>, deps: readonly unknown[] = []) {
   const [state, setState] = useState<Resource<T>>({ status: 'loading' });
   const [version, setVersion] = useState(0);
+  const keepData = useRef(false);
 
   useEffect(() => {
     let active = true;
-    setState({ status: 'loading' });
+    // Reloads keep showing the current data instead of flashing a loading state.
+    const silent = keepData.current;
+    keepData.current = false;
+    setState((previous) => (silent && previous.status === 'success' ? previous : { status: 'loading' }));
     load().then(
       (data) => { if (active) setState({ status: 'success', data }); },
       (error: unknown) => { if (active) setState({ status: 'error', error }); },
@@ -19,7 +23,10 @@ export function useResource<T>(load: () => Promise<T>, deps: readonly unknown[] 
     return () => { active = false; };
   }, [...deps, version]);
 
-  const reload = useCallback(() => setVersion((value) => value + 1), []);
+  const reload = useCallback(() => {
+    keepData.current = true;
+    setVersion((value) => value + 1);
+  }, []);
   return { resource: state, reload };
 }
 

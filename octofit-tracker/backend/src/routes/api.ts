@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { createActivity, createTeam, getLeaderboard, listActivities, listTeams, suggestWorkouts } from '../services/octofitService.js';
+import { createActivity, createTeam, getLeaderboard, listActivities, listTeams, listUsers, suggestWorkouts } from '../services/octofitService.js';
 
 export const apiRouter = Router();
 
@@ -14,6 +14,9 @@ apiRouter.get('/teams', async (_request, response, next) => {
 });
 apiRouter.post('/teams', async (request, response, next) => {
   try { response.status(201).json({ team: await createTeam(request.body) }); } catch (error) { next(error); }
+});
+apiRouter.get('/users', async (_request, response, next) => {
+  try { response.json({ users: await listUsers() }); } catch (error) { next(error); }
 });
 apiRouter.get('/leaderboard', async (_request, response, next) => {
   try { response.json({ leaderboard: await getLeaderboard() }); } catch (error) { next(error); }

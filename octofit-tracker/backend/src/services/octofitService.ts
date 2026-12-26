@@ -55,6 +55,10 @@ export async function listTeams() {
   return Team.find().lean();
 }
 
+export async function listUsers() {
+  return User.find().sort({ name: 1 }).lean();
+}
+
 export async function createTeam(input: unknown) {
   if (!input || typeof input !== 'object') {
     throw Object.assign(new Error('A team name is required'), { status: 400 });

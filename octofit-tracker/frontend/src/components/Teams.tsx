@@ -1,11 +1,12 @@
-import { fetchTeams, fetchUsers } from '../api/client.js';
+import { fetchUsers, getJson, listFrom } from '../api/client.js';
+import type { Team } from '../api/types.js';
 import { dataOrEmpty, useResource } from '../hooks/useResource.js';
 import { AsyncContent } from './AsyncContent.js';
 import { CapabilityCard } from './CapabilityCard.js';
 import { TeamForm } from './TeamForm.js';
 
 export default function Teams() {
-  const { resource, reload } = useResource(fetchTeams);
+  const { resource, reload } = useResource(() => getJson<Record<string, unknown>>('/api/teams').then((body) => listFrom<Team>(body, 'teams')));
   const users = dataOrEmpty(useResource(fetchUsers).resource);
   const userNames = new Map(users.map((user) => [user._id, user.name]));
 

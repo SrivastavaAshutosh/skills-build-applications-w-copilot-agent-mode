@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { fetchSuggestions, fetchUsers } from '../api/client.js';
+import { fetchUsers, getJson, listFrom } from '../api/client.js';
+import type { WorkoutSuggestion } from '../api/types.js';
 import { dataOrEmpty, useResource } from '../hooks/useResource.js';
 import { AsyncContent } from './AsyncContent.js';
 import { CapabilityCard } from './CapabilityCard.js';
@@ -9,7 +10,10 @@ const defaultEmail = 'mona@example.com';
 export default function Workouts() {
   const [email, setEmail] = useState(defaultEmail);
   const [draft, setDraft] = useState(defaultEmail);
-  const { resource, reload } = useResource(() => fetchSuggestions(email), [email]);
+  const { resource, reload } = useResource(
+    () => getJson<Record<string, unknown>>(`/api/workouts/suggestions/${encodeURIComponent(email)}`).then((body) => listFrom<WorkoutSuggestion>(body, 'suggestions')),
+    [email],
+  );
   const users = dataOrEmpty(useResource(fetchUsers).resource);
 
   function submit(event: FormEvent) {

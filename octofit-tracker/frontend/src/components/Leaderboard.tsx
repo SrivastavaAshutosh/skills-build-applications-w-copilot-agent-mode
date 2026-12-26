@@ -1,10 +1,11 @@
-import { fetchLeaderboard } from '../api/client.js';
+import { getJson, listFrom } from '../api/client.js';
+import type { LeaderboardEntry } from '../api/types.js';
 import { useResource } from '../hooks/useResource.js';
 import { AsyncContent } from './AsyncContent.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 export default function Leaderboard() {
-  const { resource, reload } = useResource(fetchLeaderboard);
+  const { resource, reload } = useResource(() => getJson<Record<string, unknown>>('/api/leaderboard').then((body) => listFrom<LeaderboardEntry>(body, 'leaderboard')));
 
   return (
     <CapabilityCard title="Leaderboard" description="Compare team point totals.">

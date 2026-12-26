@@ -38,11 +38,14 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   }));
 }
 
-async function getList<T>(path: string, key: string): Promise<T[]> {
-  const body = await getJson<Record<string, unknown>>(path);
+export function listFrom<T>(body: Record<string, unknown>, key: string): T[] {
   const items = body[key];
   if (!Array.isArray(items)) throw new Error('The server returned an unexpected response.');
   return items as T[];
+}
+
+async function getList<T>(path: string, key: string): Promise<T[]> {
+  return listFrom<T>(await getJson<Record<string, unknown>>(path), key);
 }
 
 export const fetchActivities = () => getList<Activity>('/api/activities', 'activities');

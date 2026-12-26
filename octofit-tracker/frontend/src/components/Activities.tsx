@@ -1,4 +1,5 @@
-import { fetchActivities, fetchTeams, fetchUsers } from '../api/client.js';
+import { fetchTeams, fetchUsers, getJson, listFrom } from '../api/client.js';
+import type { Activity } from '../api/types.js';
 import { dataOrEmpty, useResource } from '../hooks/useResource.js';
 import { ActivityForm } from './ActivityForm.js';
 import { AsyncContent } from './AsyncContent.js';
@@ -10,7 +11,7 @@ function formatDate(value?: string) {
 }
 
 export default function Activities() {
-  const { resource, reload } = useResource(fetchActivities);
+  const { resource, reload } = useResource(() => getJson<Record<string, unknown>>('/api/activities').then((body) => listFrom<Activity>(body, 'activities')));
   const users = dataOrEmpty(useResource(fetchUsers).resource);
   const teams = dataOrEmpty(useResource(fetchTeams).resource);
   const userNames = new Map(users.map((user) => [user._id, user.name]));
